@@ -63,8 +63,8 @@ header h1{font-size:20px}
 </head>
 <body>
 <header>
-<h1>🎸 MelodyGuitar 6.3</h1>
-<p>Fingerstyle • Melody + Bass • Enhanced Acoustic String Engine</p>
+<h1>ð¸ MelodyGuitar 6.3</h1>
+<p>Fingerstyle â¢ Melody + Bass â¢ Enhanced Acoustic String Engine</p>
 </header>
 
 <main class="container">
@@ -72,7 +72,7 @@ header h1{font-size:20px}
 <section class="panel">
 <div class="section-title">Song</div>
 <select id="songSelect">
-<option value="canon">Canon in D — Opening 16 Bars</option>
+<option value="canon">Canon in D â Opening 16 Bars</option>
 </select>
 <div class="info">
 <div class="info-card"><span>Composer</span><strong>J. Pachelbel</strong></div>
@@ -80,16 +80,16 @@ header h1{font-size:20px}
 <div class="info-card"><span>Time</span><strong>4/4</strong></div>
 <div class="info-card"><span>Tuning</span><strong>E A D G B e</strong></div>
 </div>
-<div class="small">Standard tuning • 23 fret positions</div>
+<div class="small">Standard tuning â¢ 23 fret positions</div>
 </section>
 
 <section class="panel">
 <div class="section-title">Playback</div>
 <div class="controls">
-<button id="playBtn" class="primary">▶ Play</button>
-<button id="pauseBtn">⏸ Pause</button>
-<button id="resetBtn">↺ Reset</button>
-<button id="slowBtn">🐢 Slow</button>
+<button id="playBtn" class="primary">â¶ Play</button>
+<button id="pauseBtn">â¸ Pause</button>
+<button id="resetBtn">âº Reset</button>
+<button id="slowBtn">ð¢ Slow</button>
 </div>
 <div class="range-row">
 <label>Tempo: <strong id="tempoValue">60 BPM</strong></label>
@@ -113,17 +113,17 @@ header h1{font-size:20px}
 </div>
 <label class="check"><input type="checkbox" id="metronome"> Metronome ON</label>
 <label class="check"><input type="checkbox" id="melodyBoost" checked> Melody Emphasis</label>
-<div class="small">Synthesized acoustic guitar sound • Headphones recommended</div>
+<div class="small">Synthesized acoustic guitar sound â¢ Headphones recommended</div>
 </section>
 
 <section class="panel">
 <div class="section-title">Current Note</div>
-<div id="noteDisplay" class="note-display">—</div>
+<div id="noteDisplay" class="note-display">â</div>
 <div id="noteDetail" class="small">Press Play</div>
 </section>
 
 <section class="panel">
-<div class="section-title">Six-string Fretboard (frets 0–22)</div>
+<div class="section-title">Six-string Fretboard (frets 0â22)</div>
 <div class="fretboard-wrap">
 <div id="fretboard" class="fretboard"></div>
 </div>
@@ -165,8 +165,23 @@ const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 return (parseInt(m[3],10)+1)*12+base[m[1]]+(m[2]?1:0);
 }
 
-/* Canon in D practice sequence */
+/*
+ * Pachelbel — Canon in D, opening 16 measures.
+ *
+ * The original opening has 8 measures of ground bass before the first
+ * violin melody enters. The melody below is the first 8 measures of that
+ * entry (original measures 3–10), transcribed in D major.
+ * Standard tuning: E A D G B e.
+ */
 const canonBars=[
+{bass:'D3',melody:[]},
+{bass:'A2',melody:[]},
+{bass:'B2',melody:[]},
+{bass:'F#2',melody:[]},
+{bass:'G2',melody:[]},
+{bass:'D3',melody:[]},
+{bass:'G2',melody:[]},
+{bass:'A2',melody:[]},
 {bass:'D3',melody:['F#5','E5','D5','C#5']},
 {bass:'A2',melody:['B4','A4','B4','C#5']},
 {bass:'B2',melody:['D5','C#5','B4','A4']},
@@ -174,15 +189,7 @@ const canonBars=[
 {bass:'G2',melody:['D4','F#4','A4','G4','F#4','D4','F#4','E4']},
 {bass:'D3',melody:['D4','B3','D4','A4','G4','B4','A4','G4']},
 {bass:'G2',melody:['F#4','D4','E4','C#5','D5','F#5','A5','A4']},
-{bass:'A2',melody:['B4','G4','A4','F#4','D4','D5','D5','C#5']},
-{bass:'D3',melody:['D5','C#5','D5','D4','C#4','A4','E4','F#4']},
-{bass:'A2',melody:['D4','D5','C#5','B4','C#5','F#5','A5','B5']},
-{bass:'B2',melody:['G5','F#5','E5','G5','F#5','E5','D5','C#5','B4','A4','G4','F#4','E4','G4','F#4','E4']},
-{bass:'F#2',melody:['D4','E4','F#4','G4','A4','E4','A4','G4','F#4','B4','A4','G4','A4','G4','F#4','E4']},
-{bass:'G2',melody:['D4','B3','B4','C#5','D5','C#5','B4','A4','G4','F#4','E4','B4','A4','B4','A4','G4']},
-{bass:'D3',melody:['F#4','F#5','E5','D5','F#5','B5','A5','B5']},
-{bass:'G2',melody:['C#6','B5','A5','G5']},
-{bass:'A2',melody:['F#5','E5','D5','C#5']}
+{bass:'A2',melody:['B4','G4','A4','F#4','D4','D5','D5','C#5']}
 ];
 
 function findGuitarPosition(midi,role){
@@ -211,10 +218,12 @@ events=[];
 let beat=0;
 
 canonBars.forEach((bar,barIndex)=>{
-const noteBeat=4/bar.melody.length;
+const noteBeat=bar.melody.length?4/bar.melody.length:4;
 
-for(let i=0;i<bar.melody.length;i++){
+/* Bass is the pulse of every measure; melody enters only after the 8-bar intro. */
+for(let i=0;i<(bar.melody.length||1);i++){
 const notes=[];
+if(bar.melody.length){
 const name=bar.melody[i];
 const midi=nameToMidi(name);
 const pos=findGuitarPosition(midi,'melody');
@@ -226,6 +235,7 @@ duration:noteBeat,
 string:pos.string,
 fret:pos.fret
 });
+}
 }
 
 if(i===0){
@@ -358,7 +368,7 @@ const cell=document.createElement('div');
 cell.className='tab-cell';
 
 const n=event.notes.find(note=>note.string===s);
-cell.textContent=n?String(n.fret):'·';
+cell.textContent=n?String(n.fret):'Â·';
 cell.dataset.event=i;
 row.appendChild(cell);
 });
@@ -580,10 +590,10 @@ if(melody){
 document.getElementById('noteDisplay').textContent=melody.name;
 
 document.getElementById('noteDetail').textContent=
-`String ${melody.string+1} • Fret ${melody.fret} • MIDI ${melody.midi} • Bar ${event.bar}`;
+`String ${melody.string+1} â¢ Fret ${melody.fret} â¢ MIDI ${melody.midi} â¢ Bar ${event.bar}`;
 }
 
-setStatus(`Playing • Bar ${event.bar}`);
+setStatus(`Playing â¢ Bar ${event.bar}`);
 }
 
 function stepDuration(){
@@ -598,7 +608,7 @@ if(document.getElementById('repeat').checked){
 currentEvent=0;
 }else{
 isPlaying=false;
-setStatus('Finished — Canon in D opening 16 bars');
+setStatus('Finished â Canon in D opening 16 bars');
 return;
 }
 }
@@ -652,7 +662,7 @@ playToken++;
 
 if(scheduledTimer)clearTimeout(scheduledTimer);
 
-setStatus(`Paused • Next event ${currentEvent+1}`);
+setStatus(`Paused â¢ Next event ${currentEvent+1}`);
 }
 
 function reset(){
@@ -669,10 +679,10 @@ document.querySelectorAll('.tab-cell').forEach(c=>{
 c.classList.remove('active','bass-active');
 });
 
-document.getElementById('noteDisplay').textContent='—';
+document.getElementById('noteDisplay').textContent='â';
 document.getElementById('noteDetail').textContent='Press Play';
 
-setStatus('Ready — Canon in D • 16 bars');
+setStatus('Ready â Canon in D â¢ 16 bars');
 }
 
 function slowMode(){
@@ -708,7 +718,7 @@ createFretboard();
 createTab();
 
 if(validateEvents()){
-setStatus('Ready — Pitch/TAB validation PASS • 16 bars');
+setStatus('Ready â Pitch/TAB validation PASS â¢ 16 bars');
 }
 </script>
 </body>
